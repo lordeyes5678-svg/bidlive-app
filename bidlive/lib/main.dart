@@ -1,0 +1,47 @@
+// lib/main.dart
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'core/services/notification_service.dart';
+import 'firebase_options.dart';
+import 'app/router.dart';
+import 'core/theme/app_theme.dart';
+import 'presentation/providers/app_providers.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService().init();
+  final prefs = await SharedPreferences.getInstance();
+  await dotenv.load(fileName: '.env');
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+    ],
+    child: const BidLiveApp(),
+  ));
+}
+
+class BidLiveApp extends ConsumerWidget {
+  const BidLiveApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final isDark = ref.watch(themeModeProvider);
+
+    return MaterialApp.router(
+      title: 'BidLive',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      routerConfig: router,
+    );
+  }
+}

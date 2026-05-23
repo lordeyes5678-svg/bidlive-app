@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "658694783987",
+    "project_id": "bidlive-b3e11",
+    "storage_bucket": "bidlive-b3e11.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:658694783987:android:2b41aadcb3f47e690b8886",
+        "android_client_info": {
+          "package_name": "com.bidlive.bidlive"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "658694783987-teo4alpqaksvnbj00hnbmfpemh7q04t3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBibJUHkELG2qNUFtoceYz6OEFr6v89ps8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "658694783987-teo4alpqaksvnbj00hnbmfpemh7q04t3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

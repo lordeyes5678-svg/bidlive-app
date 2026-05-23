@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BidLive - Setup Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #0b0e14;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: rgba(18, 24, 36, 0.8);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 40px;
+      backdrop-filter: blur(20px);
+    }
+    h2 { font-size: 24px; margin-bottom: 8px; }
+    h2 span { color: #ff7224; font-weight: 300; }
+    p.sub { color: #9ca3af; font-size: 14px; margin-bottom: 28px; }
+    .divider {
+      display: flex; align-items: center; gap: 16px;
+      margin: 24px 0; color: #6b7280; font-size: 13px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08);
+    }
+    label { font-size: 12px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px; }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      background: #1b2336;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      color: #f3f4f6;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+    input:focus { outline: none; border-color: #ff7224; }
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-google {
+      background: #fff;
+      color: #333;
+    }
+    .btn-google:hover { background: #f0f0f0; }
+    .btn-google img { width: 20px; height: 20px; }
+    .btn-email {
+      background: #ff7224;
+      color: #fff;
+    }
+    .btn-email:hover { background: #e05e19; }
+    #log {
+      margin-top: 24px;
+      padding: 16px;
+      background: #1b2336;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.8;
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+    }
+    .success { color: #10b981; }
+    .error { color: #ef4444; }
+    .info { color: #3b82f6; }
+    .warn { color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>BidLive<span>Admin</span> Setup</h2>
+    <p class="sub">Sign in to promote your account to admin role. Use the same method you used in the mobile app.</p>
+
+    <button class="btn-google" id="google-btn" onclick="setupWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Sign in with Google
+    </button>
+
+    <div class="divider">or use email & password</div>
+
+    <label>Email Address</label>
+    <input type="email" id="email" placeholder="your@email.com">
+
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••">
+
+    <button class="btn-email" id="email-btn" onclick="setupWithEmail()">
+      <span class="material-icons-round">email</span>
+      Sign in with Email
+    </button>
+
+    <div id="log"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiWK_cZnE4V7reBc-5rlq41Qnaozn67yY",
+      authDomain: "bidlive-b3e11.firebaseapp.com",
+      projectId: "bidlive-b3e11",
+      storageBucket: "bidlive-b3e11.firebasestorage.app",
+      messagingSenderId: "658694783987",
+      appId: "1:658694783987:web:30a776453dc3a4d90b8886"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const logEl = document.getElementById("log");
+
+    function log(msg, cls = "info") {
+      logEl.style.display = "block";
+      logEl.innerHTML += `<div class="${cls}">→ ${msg}</div>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function promoteToAdmin(user) {
+      const uid = user.uid;
+      log(`Authenticated! UID: ${uid}`, "success");
+      log(`Email: ${user.email}`);
+
+      log("Checking Firestore users collection...");
+      const userRef = doc(db, "users", uid);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const data = userSnap.data();
+        log(`Found user document. Current role: "${data.role || 'none'}"`, "info");
+        await updateDoc(userRef, { role: "admin" });
+        log(`Role updated to "admin" successfully!`, "success");
+      } else {
+        log("No user document found. Creating one with admin role...", "warn");
+        await setDoc(userRef, {
+          name: user.displayName || user.email.split("@")[0],
+          email: user.email,
+          avatarUrl: user.photoURL || null,
+          role: "admin",
+          walletBalance: 0,
+          rating: 0,
+          reviewCount: 0,
+          createdAt: new Date()
+        });
+        log(`User document created with admin role!`, "success");
+      }
+
+      log("Listing all user documents...");
+      const allUsersSnap = await getDocs(collection(db, "users"));
+      allUsersSnap.forEach((d) => {
+        const u = d.data();
+        log(`  📄 ${d.id} — ${u.email || "no email"} — role: ${u.role || "none"}`, "info");
+      });
+
+      log("");
+      log("✅ DONE! Go back to the Admin Console (localhost:3000) and sign in.", "success");
+    }
+
+    window.setupWithGoogle = async function() {
+      logEl.innerHTML = "";
+      document.getElementById("google-btn").disabled = true;
+      try {
+        log("Opening Google Sign-In popup...");
+        const result = await signInWithPopup(auth, googleProvider);
+        await promoteToAdmin(result.user);
+      } catch (err) {
+        console.error(err);
+        log(`Error: ${err.message}`, "error");
+        if (err.code === "auth/popup-closed-by-user") {
+          log("You closed the popup. Try again.", "warn");
+        }
+      } finally {
+        document.getElementById("google-btn").disabled = false;
+      }
+    };
+
+    window.setupWithEmail = async function() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      logEl.innerHTML = "";
+      document.getElementById("email-btn").disabled = true;
+      try {
+        log("Signing in with email & password...");
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        await promoteToAdmin(cred.user);
+      } catch (err) {
+        console.error(err);
+        log(`Error: ${err.message}`, "error");
+        if (err.code === "auth/invalid-credential") {
+          log("Wrong email or password. If you signed up with Google in the app, use the Google button above instead.", "warn");
+        }
+      } finally {
+        document.getElementById("email-btn").disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

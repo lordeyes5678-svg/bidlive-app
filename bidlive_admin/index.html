@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BidLive Admin Console</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="global-loader" class="loader-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo">
+          <span class="material-icons-round logo-icon">gavel</span>
+          <h2>BidLive<span>Admin</span></h2>
+        </div>
+        <p>Sign in to manage the auction platform</p>
+      </div>
+      <!-- Google Sign-In Button -->
+      <button id="google-login-btn" class="btn btn-block google-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>Sign in with Google</span>
+      </button>
+      <div class="auth-divider"><span>or sign in with email</span></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <div class="input-wrapper">
+            <span class="material-icons-round input-icon">email</span>
+            <input type="email" id="login-email" required placeholder="admin@bidlive.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-wrapper">
+            <span class="material-icons-round input-icon">lock</span>
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+        </div>
+        <div id="login-error" class="error-banner hidden">
+          <span class="material-icons-round error-icon">error_outline</span>
+          <span id="login-error-text">Incorrect credentials or insufficient permissions.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Sign In with Email</span>
+          <span class="material-icons-round">arrow_forward</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboard-screen" class="dashboard-wrapper hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="material-icons-round logo-icon">gavel</span>
+          <h2>BidLive<span>Admin</span></h2>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="overview">
+          <span class="material-icons-round">analytics</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-tab="auctions">
+          <span class="material-icons-round">gavel</span>
+          <span>Auctions</span>
+        </button>
+        <button class="nav-item" data-tab="users">
+          <span class="material-icons-round">people</span>
+          <span>Users</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="avatar" id="admin-avatar">A</div>
+          <div class="admin-info">
+            <h4 id="admin-name">Administrator</h4>
+            <p id="admin-email">admin@bidlive.com</p>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-block logout-btn">
+          <span class="material-icons-round">logout</span>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top header bar -->
+      <header class="top-bar">
+        <div class="page-title">
+          <h1 id="current-tab-title">Overview</h1>
+        </div>
+        <div class="platform-status">
+          <div class="status-indicator live"></div>
+          <span>Platform Live Connection</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-pane active">
+        <!-- Stat Grid -->
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon-wrapper blue">
+              <span class="material-icons-round">people</span>
+            </div>
+            <div class="stat-data">
+              <h3 id="stat-total-users">0</h3>
+              <p>Total Registered Users</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper red">
+              <span class="material-icons-round">play_arrow</span>
+            </div>
+            <div class="stat-data">
+              <h3 id="stat-live-auctions">0</h3>
+              <p>Live Auctions</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper green">
+              <span class="material-icons-round">check_circle</span>
+            </div>
+            <div class="stat-data">
+              <h3 id="stat-ended-auctions">0</h3>
+              <p>Ended Auctions</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper orange">
+              <span class="material-icons-round">schedule</span>
+            </div>
+            <div class="stat-data">
+              <h3 id="stat-scheduled-auctions">0</h3>
+              <p>Scheduled Auctions</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle section: circulating value card -->
+        <div class="circulating-card">
+          <div class="circulating-info">
+            <div class="icon-label">
+              <span class="material-icons-round">account_balance_wallet</span>
+              <span>Total Circulation Value</span>
+            </div>
+            <h2 id="stat-circulating-value">$0.00</h2>
+          </div>
+          <div class="circulating-bg-pattern"></div>
+        </div>
+
+        <!-- Bottom section: Quick metrics -->
+        <div class="bottom-metrics-container">
+          <div class="metric-list-card">
+            <h3>Quick Metrics Summary</h3>
+            <div class="metric-item">
+              <span>Cancelled Auctions</span>
+              <span class="metric-val" id="metric-cancelled-auctions">0</span>
+            </div>
+            <div class="metric-item">
+              <span>Average Wallet Balance</span>
+              <span class="metric-val text-purple" id="metric-avg-wallet">$0.00</span>
+            </div>
+            <div class="metric-item">
+              <span>Average Bids per Auction</span>
+              <span class="metric-val text-orange" id="metric-avg-bids">0.0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AUCTIONS -->
+      <section id="tab-auctions" class="tab-pane">
+        <!-- Search and Filters bar -->
+        <div class="controls-bar">
+          <div class="search-box">
+            <span class="material-icons-round search-icon">search</span>
+            <input type="text" id="auction-search-input" placeholder="Search by title, category, seller...">
+          </div>
+          <div class="filter-group" id="auction-filter-chips">
+            <button class="chip active" data-status="All">All</button>
+            <button class="chip" data-status="Live">Live</button>
+            <button class="chip" data-status="Scheduled">Scheduled</button>
+            <button class="chip" data-status="Ended">Ended</button>
+            <button class="chip" data-status="Cancelled">Cancelled</button>
+          </div>
+        </div>
+
+        <!-- Auctions Grid -->
+        <div class="auctions-container">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th width="40%">Auction Item</th>
+                  <th width="15%">Current Bid</th>
+                  <th width="12%">Bids Count</th>
+                  <th width="18%">Seller</th>
+                  <th width="15%" class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="auctions-tbody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: USERS -->
+      <section id="tab-users" class="tab-pane">
+        <!-- Search bar -->
+        <div class="controls-bar">
+          <div class="search-box">
+            <span class="material-icons-round search-icon">search</span>
+            <input type="text" id="user-search-input" placeholder="Search users by name, email, or role...">
+          </div>
+        </div>
+
+        <!-- Users Grid -->
+        <div class="users-container">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th width="35%">User Profile</th>
+                  <th width="20%">Role</th>
+                  <th width="25%">Wallet Balance</th>
+                  <th width="20%" class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Restart Auction -->
+  <div id="modal-restart" class="modal-wrapper hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Restart Auction</h3>
+        <button class="modal-close-btn" data-close="modal-restart">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Configure dynamic duration for <strong id="restart-auction-title">Auction Title</strong>. Bids will be reset back to the starting bid.</p>
+        <div class="form-group">
+          <label>Select Duration</label>
+          <div class="duration-chips">
+            <button class="duration-chip active" data-days="1">1 Day</button>
+            <button class="duration-chip" data-days="3">3 Days</button>
+            <button class="duration-chip" data-days="5">5 Days</button>
+            <button class="duration-chip" data-days="7">7 Days</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-restart">Cancel</button>
+        <button id="confirm-restart-btn" class="btn btn-primary">Confirm Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Adjust Balance -->
+  <div id="modal-balance" class="modal-wrapper hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Adjust Wallet Balance</h3>
+        <button class="modal-close-btn" data-close="modal-balance">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Adjust the wallet balance for <strong id="balance-user-name">User Name</strong>.</p>
+        <div class="form-group">
+          <label>Adjustment Type</label>
+          <div class="type-selectors">
+            <button class="type-btn active" data-type="add">
+              <span class="material-icons-round">add_circle_outline</span>
+              Add Funds
+            </button>
+            <button class="type-btn" data-type="deduct">
+              <span class="material-icons-round">remove_circle_outline</span>
+              Deduct Funds
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="balance-amount">Amount (USD)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">$</span>
+            <input type="number" id="balance-amount" required min="0.01" step="0.01" placeholder="0.00">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-balance">Cancel</button>
+        <button id="confirm-balance-btn" class="btn btn-primary">Apply Adjustment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Change Role -->
+  <div id="modal-role" class="modal-wrapper hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Change User Role</h3>
+        <button class="modal-close-btn" data-close="modal-role">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Select a new security role for <strong id="role-user-name">User Name</strong>.</p>
+        <div class="form-group">
+          <label>Available Roles</label>
+          <div class="role-selectors">
+            <button class="role-select-btn" data-role="bidder">
+              <span class="material-icons-round">badge</span>
+              Bidder
+            </button>
+            <button class="role-select-btn" data-role="seller">
+              <span class="material-icons-round">gavel</span>
+              Seller
+            </button>
+            <button class="role-select-btn" data-role="admin">
+              <span class="material-icons-round">admin_panel_settings</span>
+              Admin
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-role">Cancel</button>
+        <button id="confirm-role-btn" class="btn btn-primary">Update Role</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmation (Generic Destructive) -->
+  <div id="modal-confirm" class="modal-wrapper hidden">
+    <div class="modal-content text-center">
+      <div class="modal-header hide-title">
+        <button class="modal-close-btn" data-close="modal-confirm">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-icon-wrapper" id="confirm-modal-icon-bg">
+          <span class="material-icons-round" id="confirm-modal-icon">warning</span>
+        </div>
+        <h3 id="confirm-modal-title">Are you sure?</h3>
+        <p class="modal-desc" id="confirm-modal-desc">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer justify-center">
+        <button class="btn btn-outline" data-close="modal-confirm">Cancel</button>
+        <button id="confirm-action-btn" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-wrapper hidden">
+    <span class="material-icons-round toast-icon" id="toast-icon">check_circle</span>
+    <span class="toast-msg" id="toast-message">Action successful</span>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
